@@ -66,3 +66,9 @@ Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/211075878852562
 > 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into tests or lints, not new prose.
 
 Source: [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
+
+## Implicit state machines
+
+> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, model it (in TLA+ where it is worth it) to find impossible or unhandled states, and report the bugs you find. Then make each machine explicit, for example as an enum with defined transitions, so the invalid states can't be represented.
+
+Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2116552016218710389), with the TLA+ step from [Tobi Lütke via Anton Zolotov](https://x.com/azolotov/status/2125273542568853615)
