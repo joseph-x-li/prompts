@@ -1,10 +1,10 @@
 # Prompts
 
-## Delete half the code
+## Delete and unify code
 
-> Delete half of this codebase without breaking anything.
+> Find three kinds of code in this codebase that don't need to exist: dead code, near-duplicate functions, and types that can be unified. Delete the dead code, and merge each group of near-duplicate functions or types into one. Cut as much as you can without losing behavior, and report what you removed or merged and why it was safe.
 
-Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Make every fixed bug impossible
 
