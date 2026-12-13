@@ -1,63 +1,61 @@
 # Prompts
 
-## Delete and unify code
+## Less code
 
-> Find three kinds of code in this codebase that don't need to exist: dead code, near-duplicate functions, and types that can be unified. Delete the dead code, and merge each group of near-duplicate functions or types into one. Cut as much as you can without losing behavior, and report what you removed or merged and why it was safe.
+> Make this codebase as small as it can be without losing behavior.
+>
+> - Delete dead code.
+> - Merge near-duplicate functions into one, including ones told apart only by a comment or a name suffix.
+> - Merge types that can be unified.
+> - Find facts that live in more than one place: constants, config, schemas, enum variants, lists of names, validation rules, derived state stored next to what it's derived from, and data duplicated between client and server or code and docs. Give each one a single owner and make every other place derive from it (shared types, generated code, a build step, or computing it on demand), so the copies can't drift.
+>
+> Report what you removed, merged or gave an owner, and why each change was safe.
 
-## Make every fixed bug impossible
+## Make bad states impossible
 
-> Go through every bug this repo has ever fixed. For each one, restructure the code so that bug is impossible by construction: a type, enum, newtype or API shape that makes the bad case fail to compile or impossible to build. Where the type system truly cannot express it, cover it with an end-to-end test instead.
+> Restructure this codebase so that bad states can't be represented: a type, enum, newtype, typestate, validating constructor or API shape that makes the bad case fail to compile or impossible to build.
+>
+> 1. Past bugs: go through every bug this repo has ever fixed and make each one impossible by construction.
+> 2. Implicit invariants: find every invariant the code relies on but doesn't enforce. Make each hold by construction with a type. Formally prove the ones a type can't express (in Rust, with Kani) or find counterexamples, and fix those.
+> 3. Implicit state machines: find state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. Map each machine's states and transitions and check it mechanically for impossible or unhandled states: in Rust with `stateright` (exhaustive model checking, like TLA+) or `proptest-state-machine` against a reference model, elsewhere with TLA+ or that language's equivalent. Report the bugs, then make each machine explicit as an enum with defined transitions (or typestates in Rust). A large explicit state machine is fine; an implicit one of any size is not. Keep a model or property test afterwards only if it checks something the types can't.
+>
+> 4. Boundaries: parse, don't validate. At every place outside data enters (CLI args, HTTP, files, env, database rows), parse it once into types that can only hold valid values, so the code inside never re-checks it.
+>
+> Where the type system truly can't express something, cover it with an end-to-end test instead.
 
-## Prove the implicit invariants
+## Prose into code
 
-> Find all implicit invariants in this codebase. For each one, first try to make it hold by construction with a type, so it can't be violated. For the rest, formally prove them (in Rust, with Kani) or find counterexamples, and fix the counterexamples.
-
-## Replace comments with code
-
-> This codebase should have zero comments, zero docstrings and no READMEs or other prose docs about the code. Only agents read this code, and they don't need the handholding: names and types carry the what, and comments go stale, get ignored, and teach the next agent to leave a workaround instead of fixing the design. Remove every comment, docstring and README by moving what it says into the code:
+> This codebase should have zero comments, zero docstrings and no READMEs or other prose about the code. Only agents read it, and they don't need the handholding: names and types carry the what, and prose goes stale, gets ignored, and teaches the next agent to leave a workaround instead of fixing the design. Move everything prose says into code, in this order of preference: types, then names, then lints, then tests.
 >
 > - A tuple whose fields are explained by a comment becomes a struct with named fields.
 > - Return values and parameters explained by comments become enums or structs.
-> - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused.
+> - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused. If no type can hold it, a lint.
 > - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
-> - Near-duplicate functions that comments tell apart get unified into one.
-> - Behavior or an odd invariant that isn't obvious from the code and can't be a type goes in a unit test, const assert or end-to-end test whose name states it.
-> - A quirk of hardware or an outside service becomes a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), plus a test named for the quirk that runs the real code against it.
+> - Behavior, an odd invariant or a hardware or outside-service quirk that can't be a type, name or lint becomes a test whose name states it.
 > - Where data came from and its licence become a structured manifest next to the data that the build reads.
+> - Agent-facing text (AGENTS.md, CLAUDE.md, skills, cursor rules, architecture and spec docs): list every file and its size, and sort each claim into restates the code (delete), mechanically enforceable (move into a type, lint or test, then delete) or irreducible judgment call (keep only if concise). Before keeping any of the remaining text, prove it earns its context: pick one or two real tasks from this repo with an objective rubric, pre-register a prune rule, and run three fresh replicates each with the full text, with domain-only text, and with minimal root instructions only, on commits that differ only in that text. Check transcripts for which files were actually opened, grade the blinded diffs with a separate judge, and delete whatever fails the rule.
 >
-> Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each removed comment turned into.
+> Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each piece of prose turned into, and the eval scorecard.
 
-## Replace agent docs with enforcement
+## Tests
 
-> Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code: types first, then lints, then end-to-end tests. Then prove empirically what text actually earns its context window.
+> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, each named for what it checks:
 >
-> 1. Inventory: list every doc, rule, and skill file, its byte size, and classify each claim into:
->    - Restates code or types (delete)
->    - Mechanically enforceable (convert into a typed API or compiler check, else a lint, else an end-to-end test, then delete the prose)
->    - Irreducible judgment call (candidate to keep, only if concise)
+> - Features get end-to-end tests that give irrefutable proof they work: run the real program the way a user would and show the evidence.
+> - An odd invariant gets a unit test or const assert.
+> - A quirk of hardware or an outside service gets a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), and a test that runs the real code against it.
 >
-> 2. Prune and enforce: move enforceable rules into types, lints and CI first, delete the dead prose, and shrink root instructions to only what automated checks cannot catch.
+> Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
+
+## Refresh
+
+> Refresh this codebase by running these passes in order, committing after each one: Less code, Prose into code, Make bad states impossible, Tests, then Upgrade below. Deleting first shrinks the work for every later pass, turning prose into code exposes the rules the types pass then enforces, and tests go last because by then the types have made many of them redundant. Finish with one report of what each pass changed.
 >
-> 3. Run a blinded ablation eval before keeping any remaining instructions/skills:
->    - Pick 1 to 2 representative real tasks from this repo with an objective rubric and stress tests.
->    - Pre-register a prune rule before running (for example: drop the larger text set unless its median beats the smaller set by at least 2 points).
->    - Run 3 fresh isolated replicates per condition on clean commits that differ ONLY in the text under test:
->      - A: full current instructions/skills
->      - B: domain-only instructions
->      - C: minimal root instructions only (0 skills/extra docs)
->    - Audit transcripts for leaks (verify which files were actually opened vs just sitting in the system prompt).
->    - Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model + automated probe tests.
+> Upgrade: every rule in the codebase sits on a rung of this ladder, from weakest to strongest: prose < test < lint < runtime check < type. For each rule, try to move it up a rung or more:
 >
-> 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into types, lints or end-to-end tests, not new prose.
-
-## Implicit state machines
-
-> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented. A large explicit state machine is fine; an implicit one of any size is not. The model check is for finding bugs: once a machine is explicit, keep its model or property test only if it checks something the types can't.
-
-## Types over tests
-
-> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, and make those end-to-end tests that give irrefutable proof the feature works: run the real program the way a user would and show the evidence. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
-
-## Single source of truth
-
-> Audit this codebase for facts that live in more than one place: constants, config, schemas, enum variants, lists of names, validation rules, derived state stored alongside what it's derived from, and data duplicated between client and server or code and docs. For each one, pick a single owner and make every other place derive from it (shared types, generated code, a build step, or computing it on demand), so the copies can't drift. Report each fact, where its copies were, and what now owns it.
+> - A lint like "never call X before Y" becomes a typestate.
+> - A runtime assert or validation check becomes a validating constructor, so bad values never exist.
+> - A test of a property becomes a type or a const assert.
+> - A string or integer that carries a meaning becomes a newtype or an enum.
+>
+> Report each rule you moved and where it landed, and each one you couldn't move and why.
