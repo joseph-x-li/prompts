@@ -67,6 +67,12 @@ Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2
 
 ## Types over tests
 
-> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, and prefer end-to-end tests for those. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
+> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, and make those end-to-end tests that give irrefutable proof the feature works: run the real program the way a user would and show the evidence. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
 
-Source: Joseph
+Source: Joseph, with the end-to-end proof from Thorsten Ball (@thorstenball) via [goodprompts.bot](https://www.goodprompts.bot/)
+
+## Single source of truth
+
+> Audit this codebase for facts that live in more than one place: constants, config, schemas, enum variants, lists of names, validation rules, derived state stored alongside what it's derived from, and data duplicated between client and server or code and docs. For each one, pick a single owner and make every other place derive from it (shared types, generated code, a build step, or computing it on demand), so the copies can't drift. Report each fact, where its copies were, and what now owns it.
+
+Adapted from Kit Langton (@kitlangton) via [goodprompts.bot](https://www.goodprompts.bot/)
