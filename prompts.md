@@ -2,24 +2,12 @@
 
 ## Data-oriented design
 
-> how do we rewrite this to better leverage data-oriented design principles
+> Audit this codebase's performance through the lens of data-oriented design. Find the hot paths and the data they touch, then redesign them around how that data is laid out and accessed: contiguous memory, fewer pointers and allocations, data grouped by how it is used together rather than by which object owns it. Measure before and after each change, and keep only what is faster.
 
-Source: [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
-
-## Flat arrays instead of hash tables
-
-> can you replace those hash tables with a flat array? can we make the pointers an index into the array? can we pack the most commonly used data into upper bits of the index?
-
-Source: [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
-
-## No caches
-
-> caching is cope for a slow design. do not add caches and delete all existing caches. instead, redesign it to be faster
-
-Source: [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
+Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
 
 ## Structure of arrays
 
-> should this be a structure of arrays instead of an array of structures?
+> Find the places in this codebase where hot loops walk a collection of structs or objects but only touch a few of their fields. For each one, decide whether a structure of arrays would beat the current array of structures, convert the ones where it would, and benchmark each conversion. Keep only what is faster.
 
-Source: [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
+Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
