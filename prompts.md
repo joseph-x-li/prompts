@@ -2,7 +2,7 @@
 
 ## Data-oriented design
 
-> Audit this codebase's performance through the lens of data-oriented design. Find the hot paths and the data they touch, then redesign them around how that data is laid out and accessed: contiguous memory, fewer pointers and allocations, data grouped by how it is used together rather than by which object owns it. Measure before and after each change, and keep only what is faster.
+> Audit this codebase's performance through the lens of data-oriented design. Find the hot paths and the data they touch, then redesign them around how that data is laid out and accessed: contiguous memory, fewer pointers and allocations, data grouped by how it is used together rather than by which object owns it. When pointers become indices into arrays, give each index its own newtype so the type system still stops one kind of index from being used for another. Measure before and after each change, and keep only what is faster.
 
 Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
 
@@ -26,9 +26,9 @@ Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/212675422484347
 
 ## Prove the implicit invariants
 
-> Find all implicit invariants in this codebase. Formally prove them or find counterexamples.
+> Find all implicit invariants in this codebase. For each one, first try to make it hold by construction with a type, so it can't be violated. For the rest, formally prove them (in Rust, with Kani) or find counterexamples, and fix the counterexamples.
 
-Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Replace comments with code
 
@@ -39,7 +39,7 @@ Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 > - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused.
 > - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
 > - Near-duplicate functions that comments tell apart get unified into one.
-> - Behavior that isn't obvious from the code and can't be a type goes in a test or const assert whose name states it.
+> - Behavior that isn't obvious from the code and can't be a type goes in a const assert or an end-to-end test whose name states it.
 > - The few facts no code can pin (hardware quirks, outside services, where data comes from) go in a short README, not in the source.
 >
 > Then add a check to CI that fails on any comment or docstring, so none come back. Report what each removed comment turned into.
@@ -48,14 +48,14 @@ Source: Joseph
 
 ## Replace agent docs with enforcement
 
-> Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code, types, lints, and tests. Then prove empirically what text actually earns its context window.
+> Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code: types first, then lints, then end-to-end tests. Then prove empirically what text actually earns its context window.
 >
 > 1. Inventory: list every doc, rule, and skill file, its byte size, and classify each claim into:
 >    - Restates code or types (delete)
->    - Mechanically enforceable (convert into a linter, compiler check, typed API, or test, then delete the prose)
+>    - Mechanically enforceable (convert into a typed API or compiler check, else a lint, else an end-to-end test, then delete the prose)
 >    - Irreducible judgment call (candidate to keep, only if concise)
 >
-> 2. Prune and enforce: move enforceable rules into CI/lints/tests first, delete the dead prose, and shrink root instructions to only what automated checks cannot catch.
+> 2. Prune and enforce: move enforceable rules into types, lints and CI first, delete the dead prose, and shrink root instructions to only what automated checks cannot catch.
 >
 > 3. Run a blinded ablation eval before keeping any remaining instructions/skills:
 >    - Pick 1 to 2 representative real tasks from this repo with an objective rubric and stress tests.
@@ -67,13 +67,13 @@ Source: Joseph
 >    - Audit transcripts for leaks (verify which files were actually opened vs just sitting in the system prompt).
 >    - Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model + automated probe tests.
 >
-> 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into tests or lints, not new prose.
+> 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into types, lints or end-to-end tests, not new prose.
 
-Source: [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
+Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
 
 ## Implicit state machines
 
-> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented. A large explicit state machine is fine; an implicit one of any size is not.
+> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented. A large explicit state machine is fine; an implicit one of any size is not. The model check is for finding bugs: once a machine is explicit, keep its model or property test only if it checks something the types can't.
 
 Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2116552016218710389), with the TLA+ step from [Tobi Lütke via Anton Zolotov](https://x.com/azolotov/status/2125273542568853615)
 
