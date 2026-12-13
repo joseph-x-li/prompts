@@ -11,3 +11,58 @@ Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/211703794003
 > Find the places in this codebase where hot loops walk a collection of structs or objects but only touch a few of their fields. For each one, decide whether a structure of arrays would beat the current array of structures, convert the ones where it would, and benchmark each conversion. Keep only what is faster.
 
 Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
+
+## 100x faster
+
+> Make this codebase 100x faster.
+
+Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+
+## Delete half the code
+
+> Delete half of this codebase without breaking anything.
+
+Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+
+## Every fixed bug as a property test
+
+> Turn every bug this repo has ever fixed into a property test.
+
+Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+
+## Prove the implicit invariants
+
+> Find all implicit invariants in this codebase. Formally prove them or find counterexamples.
+
+Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+
+## Replace comments with code
+
+> Audit every code comment in this repo. Delete the ones that restate the code. For each comment that explains a workaround, hack or rule, find a way to make it unnecessary through stronger types, better API design, a lint rule or a test, then delete it. Keep only comments that explain something the code cannot, such as an outside quirk. Come back first with a plan that says which comments are best solved by refactoring and which can simply be deleted.
+
+Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2110758788525621282)
+
+## Replace agent docs with enforcement
+
+> Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code, types, lints, and tests. Then prove empirically what text actually earns its context window.
+>
+> 1. Inventory: list every doc, rule, and skill file, its byte size, and classify each claim into:
+>    - Restates code or types (delete)
+>    - Mechanically enforceable (convert into a linter, compiler check, typed API, or test, then delete the prose)
+>    - Irreducible judgment call (candidate to keep, only if concise)
+>
+> 2. Prune and enforce: move enforceable rules into CI/lints/tests first, delete the dead prose, and shrink root instructions to only what automated checks cannot catch.
+>
+> 3. Run a blinded ablation eval before keeping any remaining instructions/skills:
+>    - Pick 1 to 2 representative real tasks from this repo with an objective rubric and stress tests.
+>    - Pre-register a prune rule before running (for example: drop the larger text set unless its median beats the smaller set by at least 2 points).
+>    - Run 3 fresh isolated replicates per condition on clean commits that differ ONLY in the text under test:
+>      - A: full current instructions/skills
+>      - B: domain-only instructions
+>      - C: minimal root instructions only (0 skills/extra docs)
+>    - Audit transcripts for leaks (verify which files were actually opened vs just sitting in the system prompt).
+>    - Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model + automated probe tests.
+>
+> 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into tests or lints, not new prose.
+
+Source: [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
