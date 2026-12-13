@@ -4,19 +4,13 @@
 
 > Find three kinds of code in this codebase that don't need to exist: dead code, near-duplicate functions, and types that can be unified. Delete the dead code, and merge each group of near-duplicate functions or types into one. Cut as much as you can without losing behavior, and report what you removed or merged and why it was safe.
 
-Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
-
 ## Make every fixed bug impossible
 
 > Go through every bug this repo has ever fixed. For each one, restructure the code so that bug is impossible by construction: a type, enum, newtype or API shape that makes the bad case fail to compile or impossible to build. Where the type system truly cannot express it, cover it with an end-to-end test instead.
 
-Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
-
 ## Prove the implicit invariants
 
 > Find all implicit invariants in this codebase. For each one, first try to make it hold by construction with a type, so it can't be violated. For the rest, formally prove them (in Rust, with Kani) or find counterexamples, and fix the counterexamples.
-
-Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Replace comments with code
 
@@ -32,8 +26,6 @@ Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/212675422484347
 > - Where data came from and its licence become a structured manifest next to the data that the build reads.
 >
 > Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each removed comment turned into.
-
-Source: Joseph
 
 ## Replace agent docs with enforcement
 
@@ -58,22 +50,14 @@ Source: Joseph
 >
 > 4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into types, lints or end-to-end tests, not new prose.
 
-Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
-
 ## Implicit state machines
 
 > Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented. A large explicit state machine is fine; an implicit one of any size is not. The model check is for finding bugs: once a machine is explicit, keep its model or property test only if it checks something the types can't.
-
-Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2116552016218710389), with the TLA+ step from [Tobi Lütke via Anton Zolotov](https://x.com/azolotov/status/2125273542568853615)
 
 ## Types over tests
 
 > Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, and make those end-to-end tests that give irrefutable proof the feature works: run the real program the way a user would and show the evidence. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
 
-Source: Joseph, with the end-to-end proof from Thorsten Ball (@thorstenball) via [goodprompts.bot](https://www.goodprompts.bot/)
-
 ## Single source of truth
 
 > Audit this codebase for facts that live in more than one place: constants, config, schemas, enum variants, lists of names, validation rules, derived state stored alongside what it's derived from, and data duplicated between client and server or code and docs. For each one, pick a single owner and make every other place derive from it (shared types, generated code, a build step, or computing it on demand), so the copies can't drift. Report each fact, where its copies were, and what now owns it.
-
-Adapted from Kit Langton (@kitlangton) via [goodprompts.bot](https://www.goodprompts.bot/)
