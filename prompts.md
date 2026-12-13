@@ -20,17 +20,18 @@ Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/212675422484347
 
 ## Replace comments with code
 
-> This codebase should have zero comments and zero docstrings. Only agents read this code, and they don't need the handholding: names and types carry the what, and comments go stale, get ignored, and teach the next agent to leave a workaround instead of fixing the design. Remove every comment and docstring by moving what it says into the code:
+> This codebase should have zero comments, zero docstrings and no READMEs or other prose docs about the code. Only agents read this code, and they don't need the handholding: names and types carry the what, and comments go stale, get ignored, and teach the next agent to leave a workaround instead of fixing the design. Remove every comment, docstring and README by moving what it says into the code:
 >
 > - A tuple whose fields are explained by a comment becomes a struct with named fields.
 > - Return values and parameters explained by comments become enums or structs.
 > - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused.
 > - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
 > - Near-duplicate functions that comments tell apart get unified into one.
-> - Behavior that isn't obvious from the code and can't be a type goes in a const assert or an end-to-end test whose name states it.
-> - The few facts no code can pin (hardware quirks, outside services, where data comes from) go in a short README, not in the source.
+> - Behavior or an odd invariant that isn't obvious from the code and can't be a type goes in a unit test, const assert or end-to-end test whose name states it.
+> - A quirk of hardware or an outside service becomes a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), plus a test named for the quirk that runs the real code against it.
+> - Where data came from and its licence become a structured manifest next to the data that the build reads.
 >
-> Then add a check to CI that fails on any comment or docstring, so none come back. Report what each removed comment turned into.
+> Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each removed comment turned into.
 
 Source: Joseph
 
