@@ -46,9 +46,9 @@
 > - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
 > - Behavior, an odd invariant or a hardware or outside-service quirk that can't be a type, name or lint becomes a test whose name states it.
 > - Where data came from and its licence become a structured manifest next to the data that the build reads.
-> - Agent-facing text (AGENTS.md, CLAUDE.md, skills, cursor rules, architecture and spec docs): list every file and its size, and sort each claim into restates the code (delete), mechanically enforceable (move into a type, lint or test, then delete) or irreducible judgment call (keep only if concise). Before keeping any of the remaining text, prove it earns its context: pick one or two real tasks from this repo with an objective rubric, pre-register a prune rule, and run three fresh replicates each with the full text, with domain-only text, and with minimal root instructions only, on commits that differ only in that text. Check transcripts for which files were actually opened, grade the blinded diffs with a separate judge, and delete whatever fails the rule.
+> - Agent-facing text (AGENTS.md, CLAUDE.md, skills, cursor rules, architecture and spec docs): list every file and its size, and sort each claim into restates the code (delete), mechanically enforceable (move into a type, lint or test, then delete) or irreducible judgment call (keep only if concise).
 >
-> Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each piece of prose turned into, and the eval scorecard.
+> Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each piece of prose turned into.
 
 ## Tests
 
