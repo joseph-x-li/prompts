@@ -28,7 +28,8 @@ Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/212675422484347
 > - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
 > - Near-duplicate functions that comments tell apart get unified into one.
 > - Behavior or an odd invariant that isn't obvious from the code and can't be a type goes in a unit test, const assert or end-to-end test whose name states it.
-> - Facts no test can check still go in code, not prose: a hardware quirk becomes a named constant (`SHUTTER_SETTLE_AFTER_FIRMWARE_WAKE`), an outside service's limits become typed config on its client, and where data came from and its licence become a structured manifest next to the data that the build reads.
+> - A quirk of hardware or an outside service becomes a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), plus a test named for the quirk that runs the real code against it.
+> - Where data came from and its licence become a structured manifest next to the data that the build reads.
 >
 > Then add a check to CI that fails on any comment, docstring or README, so none come back. Report what each removed comment turned into.
 
