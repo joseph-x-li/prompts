@@ -69,6 +69,6 @@ Source: [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
 
 ## Implicit state machines
 
-> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, model it (in TLA+ where it is worth it) to find impossible or unhandled states, and report the bugs you find. Then make each machine explicit, for example as an enum with defined transitions, so the invalid states can't be represented.
+> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented.
 
 Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2116552016218710389), with the TLA+ step from [Tobi Lütke via Anton Zolotov](https://x.com/azolotov/status/2125273542568853615)
