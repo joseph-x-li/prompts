@@ -18,11 +18,11 @@ Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/211703794003
 
 Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
-## Every fixed bug as a property test
+## Make every fixed bug impossible
 
-> Turn every bug this repo has ever fixed into a property test.
+> Go through every bug this repo has ever fixed. For each one, restructure the code so that bug is impossible by construction: a type, enum, newtype or API shape that makes the bad case fail to compile or impossible to build. Where the type system truly cannot express it, cover it with an end-to-end test instead.
 
-Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
+Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Prove the implicit invariants
 
@@ -32,9 +32,17 @@ Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Replace comments with code
 
-> Audit every code comment in this repo. Delete the ones that restate the code. For each comment that explains a workaround, hack or rule, find a way to make it unnecessary through stronger types, better API design, a lint rule or a test, then delete it. Keep only comments that explain something the code cannot, such as an outside quirk. Come back first with a plan that says which comments are best solved by refactoring and which can simply be deleted.
+> Comments are harmful: nobody reads them, they go stale, and agents copy the workarounds they describe. Remove nearly every comment in this codebase by moving what it says into the code itself:
+>
+> - A tuple whose fields are explained by a comment becomes a struct with named fields.
+> - Return values and parameters explained by comments become enums or structs.
+> - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused.
+> - A comment that says what a variable or block does becomes a variable or function name. Long, very specific function names are fine.
+> - Near-duplicate functions that comments tell apart get unified into one.
+>
+> Delete comments that just restate the code. Keep only comments about something outside the code that no type can capture, such as a browser or hardware quirk. Report what each removed comment turned into.
 
-Adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2110758788525621282)
+Source: Joseph, adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2110758788525621282)
 
 ## Replace agent docs with enforcement
 
@@ -63,12 +71,12 @@ Source: [lauren (@poteto) on X](https://x.com/poteto/status/2128595523787431957)
 
 ## Implicit state machines
 
-> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented.
+> Find all of the implicit state machines in this codebase: state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. For each one, map its states and transitions, then check it mechanically to find impossible or unhandled states, and report the bugs you find. In Rust, model it with `stateright` (exhaustive model checking, like TLA+) or test it against a reference model with `proptest-state-machine`; elsewhere, use TLA+ or that language's equivalent. Then make each machine explicit, as an enum with defined transitions (or typestates in Rust), so the invalid states can't be represented. A large explicit state machine is fine; an implicit one of any size is not.
 
 Adapted from [Steve Ruiz (@steveruizok) on X](https://x.com/steveruizok/status/2116552016218710389), with the TLA+ step from [Tobi Lütke via Anton Zolotov](https://x.com/azolotov/status/2125273542568853615)
 
 ## Types over tests
 
-> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
+> Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, and prefer end-to-end tests for those. Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
 
 Source: Joseph
