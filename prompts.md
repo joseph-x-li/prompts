@@ -54,7 +54,7 @@
 
 > Go through every test in this codebase and ask what property it checks. Wherever that property could be guaranteed by how the code is structured instead (types, newtypes, enums, typestates, private constructors that validate, APIs that can't be called in the wrong order, const asserts), restructure the code so the bad case cannot compile or cannot be constructed, then delete the test, since the property can no longer fail. Keep only tests for behavior the type system cannot express, each named for what it checks:
 >
-> - Features get end-to-end tests that give irrefutable proof they work: run the real program the way a user would and show the evidence.
+> - Each user-facing feature gets at most one end-to-end test that runs the real program the way a user would and proves the main path works. Extend an existing end-to-end test before adding a new one, and never write one per edge case: edge cases belong in types, or failing that in unit tests.
 > - An odd invariant gets a unit test or const assert.
 > - A quirk of hardware or an outside service gets a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), and a test that runs the real code against it.
 >
