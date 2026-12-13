@@ -12,12 +12,6 @@ Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/211703794003
 
 Adapted from [Jarred Sumner on X](https://x.com/jarredsumner/status/2117037940031496252)
 
-## 100x faster
-
-> Make this codebase 100x faster.
-
-Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
-
 ## Delete half the code
 
 > Delete half of this codebase without breaking anything.
