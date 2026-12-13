@@ -32,17 +32,19 @@ Source: [lauren (@poteto) on X](https://x.com/poteto/status/2126754224843473374)
 
 ## Replace comments with code
 
-> Comments are harmful: nobody reads them, they go stale, and agents copy the workarounds they describe. Remove nearly every comment in this codebase by moving what it says into the code itself:
+> This codebase should have zero comments and zero docstrings. Only agents read this code, and they don't need the handholding: names and types carry the what, and comments go stale, get ignored, and teach the next agent to leave a workaround instead of fixing the design. Remove every comment and docstring by moving what it says into the code:
 >
 > - A tuple whose fields are explained by a comment becomes a struct with named fields.
 > - Return values and parameters explained by comments become enums or structs.
 > - A comment that enforces a rule ("always call X before Y", "never pass a negative", "do it this way because...") becomes a type invariant: a newtype, a typestate, a private constructor that validates, or an API that can't be misused.
-> - A comment that says what a variable or block does becomes a variable or function name. Long, very specific function names are fine.
+> - A comment or docstring that says what a variable, block or function does becomes its name. Long, very specific names are fine.
 > - Near-duplicate functions that comments tell apart get unified into one.
+> - Behavior that isn't obvious from the code and can't be a type goes in a test or const assert whose name states it.
+> - The few facts no code can pin (hardware quirks, outside services, where data comes from) go in a short README, not in the source.
 >
-> Delete comments that just restate the code. Keep only comments about something outside the code that no type can capture, such as a browser or hardware quirk. Report what each removed comment turned into.
+> Then add a check to CI that fails on any comment or docstring, so none come back. Report what each removed comment turned into.
 
-Source: Joseph, adapted from [lauren (@poteto) on X](https://x.com/poteto/status/2110758788525621282)
+Source: Joseph
 
 ## Replace agent docs with enforcement
 
