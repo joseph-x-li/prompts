@@ -1,5 +1,18 @@
 # Prompts
 
+## Refresh
+
+> Refresh this codebase by running these passes in order, committing after each one: Less code, Prose into code, Make bad states impossible, Tests, then Upgrade. Deleting first shrinks the work for every later pass, turning prose into code exposes the rules the types pass then enforces, and tests go last because by then the types have made many of them redundant. Finish with one report of what each pass changed.
+>
+> Upgrade: every rule in the codebase sits on a rung of this ladder, from weakest to strongest: prose < test < lint < runtime check < type. For each rule, try to move it up a rung or more:
+>
+> - A lint like "never call X before Y" becomes a typestate.
+> - A runtime assert or validation check becomes a validating constructor, so bad values never exist.
+> - A test of a property becomes a type or a const assert.
+> - A string or integer that carries a meaning becomes a newtype or an enum.
+>
+> Report each rule you moved and where it landed, and each one you couldn't move and why.
+
 ## Less code
 
 > Make this codebase as small as it can be without losing behavior.
@@ -46,16 +59,3 @@
 > - A quirk of hardware or an outside service gets a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), and a test that runs the real code against it.
 >
 > Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
-
-## Refresh
-
-> Refresh this codebase by running these passes in order, committing after each one: Less code, Prose into code, Make bad states impossible, Tests, then Upgrade below. Deleting first shrinks the work for every later pass, turning prose into code exposes the rules the types pass then enforces, and tests go last because by then the types have made many of them redundant. Finish with one report of what each pass changed.
->
-> Upgrade: every rule in the codebase sits on a rung of this ladder, from weakest to strongest: prose < test < lint < runtime check < type. For each rule, try to move it up a rung or more:
->
-> - A lint like "never call X before Y" becomes a typestate.
-> - A runtime assert or validation check becomes a validating constructor, so bad values never exist.
-> - A test of a property becomes a type or a const assert.
-> - A string or integer that carries a meaning becomes a newtype or an enum.
->
-> Report each rule you moved and where it landed, and each one you couldn't move and why.
