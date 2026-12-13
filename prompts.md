@@ -19,6 +19,8 @@
 > 2. Implicit invariants: find every invariant the code relies on but doesn't enforce. Make each hold by construction with a type. Formally prove the ones a type can't express (in Rust, with Kani) or find counterexamples, and fix those.
 > 3. Implicit state machines: find state spread across booleans, flag combinations, nullable fields and ad hoc mode tracking. Map each machine's states and transitions and check it mechanically for impossible or unhandled states: in Rust with `stateright` (exhaustive model checking, like TLA+) or `proptest-state-machine` against a reference model, elsewhere with TLA+ or that language's equivalent. Report the bugs, then make each machine explicit as an enum with defined transitions (or typestates in Rust). A large explicit state machine is fine; an implicit one of any size is not. Keep a model or property test afterwards only if it checks something the types can't.
 >
+> 4. Boundaries: parse, don't validate. At every place outside data enters (CLI args, HTTP, files, env, database rows), parse it once into types that can only hold valid values, so the code inside never re-checks it.
+>
 > Where the type system truly can't express something, cover it with an end-to-end test instead.
 
 ## Prose into code
@@ -44,3 +46,16 @@
 > - A quirk of hardware or an outside service gets a fake of that device or service that enforces the quirk (a mock camera that fails if it's sent a command too soon after waking, a fake API that rate-limits), and a test that runs the real code against it.
 >
 > Report each test you removed and the change that made it unnecessary, and each test you kept and why it can't be a type.
+
+## Refresh
+
+> Refresh this codebase by running these passes in order, committing after each one: Less code, Prose into code, Make bad states impossible, Tests, then Upgrade below. Deleting first shrinks the work for every later pass, turning prose into code exposes the rules the types pass then enforces, and tests go last because by then the types have made many of them redundant. Finish with one report of what each pass changed.
+>
+> Upgrade: every rule in the codebase sits on a rung of this ladder, from weakest to strongest: prose < test < lint < runtime check < type. For each rule, try to move it up a rung or more:
+>
+> - A lint like "never call X before Y" becomes a typestate.
+> - A runtime assert or validation check becomes a validating constructor, so bad values never exist.
+> - A test of a property becomes a type or a const assert.
+> - A string or integer that carries a meaning becomes a newtype or an enum.
+>
+> Report each rule you moved and where it landed, and each one you couldn't move and why.
